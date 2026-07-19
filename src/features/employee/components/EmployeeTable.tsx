@@ -2,9 +2,10 @@ import type { Employee } from "../../../types/Employee";
 
 type Props = {
     employees: Employee[];
+    onEdit: (employee: Employee) => void;
 };
 
-const EmployeeTable = ({ employees }: Props) => {
+const EmployeeTable = ({ employees, onEdit }: Props) => {
     return (
         <div className="bg-white rounded-xl shadow overflow-hidden">
 
@@ -58,8 +59,7 @@ const EmployeeTable = ({ employees }: Props) => {
                             <td className="px-6 py-4">
 
                                 <span
-                                    className={`px-3 py-1 rounded-full text-sm font-medium
-                                    ${
+                                    className={`px-3 py-1 rounded-full text-sm font-medium ${
                                         employee.isActive
                                             ? "bg-green-100 text-green-700"
                                             : "bg-red-100 text-red-700"
@@ -71,18 +71,25 @@ const EmployeeTable = ({ employees }: Props) => {
                             </td>
 
                             <td className="px-6 py-4">
-    <div className="flex gap-2">
 
-        <button className="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded-md text-sm">
-            Edit
-        </button>
+                                <div className="flex gap-2">
 
-        <button className="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded-md text-sm">
-            Delete
-        </button>
+                                    <button
+                                        onClick={() => onEdit(employee)}
+                                        className="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded-md text-sm"
+                                    >
+                                        Edit
+                                    </button>
 
-    </div>
-</td>
+                                    <button
+                                        className="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded-md text-sm"
+                                    >
+                                        Delete
+                                    </button>
+
+                                </div>
+
+                            </td>
 
                         </tr>
 

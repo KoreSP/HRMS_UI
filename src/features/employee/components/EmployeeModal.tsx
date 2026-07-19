@@ -1,26 +1,47 @@
-import { useState } from "react";
-import type { CreateEmployeeRequest } from "../../../types/CreateEmployeeRequest";
+import { useEffect, useState } from "react";
+import type { Employee } from "../../../types/Employee";
 
 type Props = {
     isOpen: boolean;
     onClose: () => void;
-    onSave: (employee: CreateEmployeeRequest) => Promise<void>;
+    onSave: (employee: Employee) => Promise<void>;
+    employeeData?: Employee;
+    mode?: "create" | "edit";
 };
 
-const initialEmployee: CreateEmployeeRequest = {
+const initialEmployee: Employee = {
+    employeeId: 0,
     employeeCode: "",
     firstName: "",
     lastName: "",
+    fullName: "",
     email: "",
     phone: "",
     departmentId: 1,
-    roleId: 1,
-    joiningDate: ""
+    departmentName: "",
+    joiningDate: "",
+    isActive: true
 };
 
-const EmployeeModal = ({ isOpen, onClose, onSave }: Props) => {
+const EmployeeModal = ({
+    isOpen,
+    onClose,
+    onSave,
+    employeeData,
+    mode = "create"
+}: Props) => {
 
-    const [employee, setEmployee] = useState<CreateEmployeeRequest>(initialEmployee);
+    const [employee, setEmployee] = useState<Employee>(initialEmployee);
+
+    useEffect(() => {
+
+        if (mode === "edit" && employeeData) {
+            setEmployee(employeeData);
+        } else {
+            setEmployee(initialEmployee);
+        }
+
+    }, [employeeData, mode, isOpen]);
 
     if (!isOpen) return null;
 
@@ -41,7 +62,7 @@ const EmployeeModal = ({ isOpen, onClose, onSave }: Props) => {
                 <div className="flex justify-between items-center mb-6">
 
                     <h2 className="text-2xl font-bold">
-                        Add Employee
+                        {mode === "edit" ? "Edit Employee" : "Add Employee"}
                     </h2>
 
                     <button
@@ -142,7 +163,7 @@ const EmployeeModal = ({ isOpen, onClose, onSave }: Props) => {
                         onClick={handleSave}
                         className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg"
                     >
-                        Save
+                        {mode === "edit" ? "Update" : "Save"}
                     </button>
 
                 </div>

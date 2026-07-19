@@ -1,5 +1,6 @@
 import employeeApi from "../../../api/employeeApi";
 import type { CreateEmployeeRequest } from "../../../types/CreateEmployeeRequest";
+import type { UpdateEmployeeRequest } from "../../../types/UpdateEmployeeRequest";
 
 export const getEmployees = async () => {
 
@@ -9,13 +10,14 @@ export const getEmployees = async () => {
 
 };
 
-// export const createEmployee = async (employee: any) => {
-//     const response = await employeeApi.post("/Employee", employee);
-//     return response.data;
-// };
-
 export const createEmployee = async (request: CreateEmployeeRequest) => {
 
     await employeeApi.post("/Employee", request);
+
+};
+
+export const updateEmployee = async (request: UpdateEmployeeRequest) => {
+
+    await employeeApi.put("/Employee", request);
 
 };

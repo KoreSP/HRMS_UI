@@ -7,7 +7,8 @@ import type { CreateEmployeeRequest } from "../../../types/CreateEmployeeRequest
 
 import {
     createEmployee,
-    getEmployees
+    getEmployees,
+    updateEmployee
 } from "../services/employeeService";
 
 const EmployeeList = () => {
@@ -15,11 +16,17 @@ const EmployeeList = () => {
     const [employees, setEmployees] = useState<Employee[]>([]);
     const [isOpen, setIsOpen] = useState(false);
 
+    const [mode, setMode] = useState<"create" | "edit">("create");
+
+    const [selectedEmployee, setSelectedEmployee] =
+        useState<Employee | undefined>(undefined);
+
     useEffect(() => {
         loadEmployees();
     }, []);
 
     const loadEmployees = async () => {
+
         try {
 
             const data = await getEmployees();
@@ -33,23 +40,13 @@ const EmployeeList = () => {
         }
     };
 
-    const handleCreateEmployee = async (
-        employee: CreateEmployeeRequest
-    ) => {
+    const handleEdit = (employee: Employee) => {
 
-        try {
+        setSelectedEmployee(employee);
 
-            await createEmployee(employee);
+        setMode("edit");
 
-            await loadEmployees();
-
-            setIsOpen(false);
-
-        } catch (error) {
-
-            console.error("Failed to create employee", error);
-
-        }
+        setIsOpen(true);
     };
 
     return (
@@ -72,7 +69,15 @@ const EmployeeList = () => {
                 </div>
 
                 <button
-                    onClick={() => setIsOpen(true)}
+                    onClick={() => {
+
+                        setSelectedEmployee(undefined);
+
+                        setMode("create");
+
+                        setIsOpen(true);
+
+                    }}
                     className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-lg shadow"
                 >
                     + Add Employee
@@ -109,16 +114,54 @@ const EmployeeList = () => {
 
             </div>
 
-            {/* Employee Table */}
-
-            <EmployeeTable employees={employees} />
-
-            {/* Employee Modal */}
+            <EmployeeTable
+                employees={employees}
+                onEdit={handleEdit}
+            />
 
             <EmployeeModal
                 isOpen={isOpen}
                 onClose={() => setIsOpen(false)}
-                onSave={handleCreateEmployee}
+                mode={mode}
+                employeeData={selectedEmployee}
+                onSave={async (employee) => {
+
+                    if (mode === "create") {
+
+                        const request: CreateEmployeeRequest = {
+                            employeeCode: employee.employeeCode,
+                            firstName: employee.firstName,
+                            lastName: employee.lastName,
+                            email: employee.email,
+                            phone: employee.phone,
+                            departmentId: employee.departmentId,
+                            roleId: 1,
+                            joiningDate: employee.joiningDate
+                        };
+
+                        await createEmployee(request);
+
+                    } else {
+
+                        await updateEmployee({
+                            employeeId: employee.employeeId,
+                            employeeCode: employee.employeeCode,
+                            firstName: employee.firstName,
+                            lastName: employee.lastName,
+                            email: employee.email,
+                            phone: employee.phone,
+                            departmentId: employee.departmentId,
+                            joiningDate: employee.joiningDate,
+                            isActive: employee.isActive
+                        });
+
+                    }
+
+                    await loadEmployees();
+
+                    setIsOpen(false);
+
+                }}
             />
 
         </div>
